@@ -92,13 +92,29 @@ const styles = StyleSheet.create({
   }
 });
 
+function deriveDisplayName(query: string): string {
+  const trimmed = query.trim();
+  try {
+    const normalized = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+    const url = new URL(normalized);
+    const hostname = url.hostname.replace(/^www\./, "");
+    if (hostname.includes(".")) {
+      const name = hostname.split(".")[0];
+      return name.charAt(0).toUpperCase() + name.slice(1);
+    }
+  } catch {
+    // Not a valid URL, use as-is
+  }
+  return trimmed;
+}
+
 export function ReportDocument({ payload }: ReportPdfProps): ReactElement {
   const analysis = payload.analysis;
 
   return (
     <Document>
       <Page size="A4" style={styles.page}>
-        <Text style={styles.title}>{payload.query} Research Report</Text>
+        <Text style={styles.title}>{deriveDisplayName(payload.query)} Research Report</Text>
         <Text style={styles.subtitle}>
           Generated from {payload.website ?? "unresolved website"}
           {payload.model ? ` using ${payload.model}` : ""}

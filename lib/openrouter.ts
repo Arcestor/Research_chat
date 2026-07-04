@@ -1,5 +1,5 @@
 import { fetchWithTimeout } from "./http";
-import { serperSearch } from "./serper";
+import { resolveCompanyWebsite, serperSearch } from "./serper";
 import type {
   AIAnalysis,
   ChatMessage,
@@ -96,7 +96,19 @@ export async function suggestCompetitors(
   });
   const parsed = safeJsonParse<{ competitors: CompetitorInfo[] }>(content);
 
-  return parsed.competitors;
+  // Resolve competitor websites in parallel via Serper
+  const resolvedCompetitors = await Promise.all(
+    parsed.competitors.map(async (competitor) => {
+      try {
+        const website = await resolveCompanyWebsite(competitor.name);
+        return { ...competitor, website };
+      } catch {
+        return { ...competitor, website: "" };
+      }
+    })
+  );
+
+  return resolvedCompetitors;
 }
 
 export async function createOpenRouterChatCompletion(

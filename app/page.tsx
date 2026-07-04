@@ -287,7 +287,7 @@ export default function ChatPage() {
             </div>
             {lastPayload?.payload ? (
               <p className="mt-2 text-xs text-slate-500">
-                Last report ready for {lastPayload.payload.query}.
+                Last report ready for {deriveDisplayName(lastPayload.payload.query)}.
               </p>
             ) : null}
             {formError ? <p className="mt-2 text-sm text-red-600">{formError}</p> : null}
@@ -409,7 +409,7 @@ function ReportCard({
       <div className="rounded-lg border border-slate-200 bg-white p-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <h2 className="text-lg font-semibold">{payload.query}</h2>
+            <h2 className="text-lg font-semibold">{deriveDisplayName(payload.query)}</h2>
             <p className="mt-1 break-all text-sm text-slate-600">{payload.website ?? "Website not found"}</p>
           </div>
           <button
@@ -523,6 +523,22 @@ function slugify(value: string): string {
     .slice(0, 80);
 
   return slug || "company";
+}
+
+function deriveDisplayName(query: string): string {
+  const trimmed = query.trim();
+  try {
+    const normalized = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+    const url = new URL(normalized);
+    const hostname = url.hostname.replace(/^www\./, "");
+    if (hostname.includes(".")) {
+      const name = hostname.split(".")[0];
+      return name.charAt(0).toUpperCase() + name.slice(1);
+    }
+  } catch {
+    // Not a valid URL, use as-is
+  }
+  return trimmed;
 }
 
 function isApiError(value: ReportPayload | { error?: string }): value is { error?: string } {

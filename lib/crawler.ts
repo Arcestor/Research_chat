@@ -10,20 +10,27 @@ export async function crawlUrl(request: CrawlRequest): Promise<CrawlResult> {
     url,
     {
       headers: {
-        "User-Agent": "Mozilla/5.0 (compatible; ResearchBot/1.0)"
+        "User-Agent":
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+        "Accept":
+          "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+        "Accept-Language": "en-US,en;q=0.9",
+        "Referer": "https://www.google.com/"
       }
     },
     CRAWLER_TIMEOUT_MS
   );
 
   if (!response.ok) {
-    throw new Error(`Failed to crawl ${url}: ${response.status}`);
+    console.warn(`Crawl returned HTTP ${response.status} for ${url}, skipping`);
+    return { url, title: undefined, text: "" };
   }
 
   const contentType = response.headers.get("content-type") ?? "";
 
   if (!contentType.includes("text/html") && !contentType.includes("text/plain")) {
-    throw new Error(`Unsupported crawl content type: ${contentType || "unknown"}`);
+    console.warn(`Unsupported content type "${contentType || "unknown"}" for ${url}, skipping`);
+    return { url, title: undefined, text: "" };
   }
 
   const html = await response.text();
